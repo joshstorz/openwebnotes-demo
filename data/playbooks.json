@@ -1,0 +1,128 @@
+[
+  {
+    "slug": "webflow-client-qa",
+    "title": "Webflow Staging & Client QA Playbook",
+    "category": "CMS & Agency QA",
+    "updated": "2026-12-29",
+    "summary": "How agencies collect sentence-level copy edits and visual QA pins on Webflow staging domains without pasting third-party widgets into client projects.",
+    "lead": "Webflow staging links look polished, which tricks clients into sending scattered Loom videos and vague emails like 'fix the spacing in the third section.' Anchoring group-scoped web notes directly to live sentences and images eliminates guesswork for both humans and coding agents.",
+    "diagramCaption": "Webflow staging highlight-to-fix loop using a browser extension and Remote MCP.",
+    "checklist": [
+      "Verify every staging URL normalizes cleanly (strip utm_* query params so notes stay attached across preview links).",
+      "Pin exact replacement copy directly to headline and CTA sentences using text-quote anchors instead of screenshots.",
+      "Separate internal agency dev notes (visibility: internal) from client-facing questions before sharing the group feed.",
+      "Validate responsive breakpoints at 375px, 768px, and 1440px and flag overflowing CMS collection cards on the exact element.",
+      "Require a preview URL or published Webflow staging link in resolve_note before closing client QA rounds."
+    ],
+    "gotchas": [
+      "Webflow's dynamic class renaming can break brittle nth-child CSS selectors—always store exact text quote + prefix/suffix alongside the selector.",
+      "Never embed public QA script tags on client production domains; use a browser extension scoped to a private group."
+    ],
+    "mcpTip": "Connect Claude or Cursor to openwebnotes.com/mcp, call list_notes(group='client-qa', domain='staging.webflow.io', status='open'), and ask the agent to draft exact CMS copy updates."
+  },
+  {
+    "slug": "wordpress-editorial-qa",
+    "title": "WordPress Staging & Editorial Review Playbook",
+    "category": "CMS & Agency QA",
+    "updated": "2026-12-29",
+    "summary": "Pin factual corrections, internal link notes, and layout bugs onto live WordPress drafts and staging pages without installing another bloated plugin.",
+    "lead": "WordPress teams often juggle Gutenberg drafts, staging plugins, and spreadsheets of SEO edits. A cross-site browser annotation layer keeps editorial feedback attached to the rendered HTML—the exact page visitors and search crawlers actually see.",
+    "diagramCaption": "Editorial note anchored on rendered WordPress HTML routed to an AI assistant via MCP.",
+    "checklist": [
+      "Review rendered H1–H3 hierarchy and meta descriptions directly on the staging permalink rather than inside raw block editor screens.",
+      "Highlight outdated statistics or broken internal links as text notes with suggested_edit populated verbatim.",
+      "Inspect hero images and featured diagrams for alt text accuracy, aspect-ratio distortion, and CLS layout shift.",
+      "Use claim_note when multiple writers or AI editorial agents process a batch of pSEO landing pages simultaneously.",
+      "Record the WordPress revision link or Git theme commit SHA in resolve_note for an auditable editorial trail."
+    ],
+    "gotchas": [
+      "WordPress preview URLs containing ?preview=true&preview_nonce=... expire quickly; annotate stable staging permalinks whenever possible.",
+      "Heavy page-builder DOM nesting makes exact text quotes far more reliable than deep CSS selector chains."
+    ],
+    "mcpTip": "Pair Open Web Notes MCP with a WordPress REST or WP-CLI agent so resolved copy edits land directly as draft revisions ready for one-click publish."
+  },
+  {
+    "slug": "shopify-theme-qa",
+    "title": "Shopify Theme & Storefront QA Playbook",
+    "category": "E-Commerce QA",
+    "updated": "2026-12-29",
+    "summary": "Catch PDP pricing glitches, cart drawer bugs, and hero image cropping issues on Shopify preview themes using live sentence and image annotations.",
+    "lead": "Before pushing a new Liquid theme to production, merchandising and engineering teams need a fast way to flag copy, badge, and product-image issues across dozens of collection and PDP templates.",
+    "diagramCaption": "Shopify preview storefront annotation linked directly to a Liquid theme GitHub PR.",
+    "checklist": [
+      "Annotate product hero galleries and variant swatches using image targets so cropped or low-res media stands out immediately.",
+      "Check price formatting, compare-at strike-throughs, and shipping threshold banners across mobile and desktop viewports.",
+      "Keep margin/pricing strategy discussions marked internal while letting merchandisers drop public group copy notes.",
+      "Use watch_notes with a 5-second batch window so a coding agent collects a full PDP review pass before opening one clean theme PR.",
+      "Attach the Shopify theme preview URL and GitHub PR link when resolving every theme ticket."
+    ],
+    "gotchas": [
+      "Shopify preview bars inject top-level iframes and shift fixed positioning; anchor highlights to DOM text ranges rather than viewport pixel coordinates.",
+      "Dynamic cart drawer elements mount lazily—note the trigger button selector alongside the quote."
+    ],
+    "mcpTip": "Run a nightly QA agent that audits top 10 revenue PDPs, drops notes via create_note for broken images or missing structured data, and lets developers claim them each morning."
+  },
+  {
+    "slug": "nextjs-preview-reviews",
+    "title": "Next.js & Preview Deployment Review Playbook",
+    "category": "Frontend Engineering",
+    "updated": "2026-12-29",
+    "summary": "Turn PR preview deployments into a bi-directional loop between designers, product owners, and AI coding agents over Remote MCP.",
+    "lead": "Preview deployments make every pull request clickable, yet feedback still leaks into Slack threads with uncropped screenshots. Anchoring notes directly to rendered text and components lets coding agents pull exact context straight into their editor.",
+    "diagramCaption": "Bi-directional review flow between Next.js preview URLs and coding agents.",
+    "checklist": [
+      "Drop one focused note per visual or copy finding instead of bundling five unrelated requests into one comment.",
+      "Populate suggested_edit for microcopy and button labels so the coding agent applies exact wording verbatim.",
+      "Have the coding agent call claim_note before pushing commits to avoid race conditions with teammates.",
+      "Use ask_question (status: awaiting_human) whenever a layout fix involves a product trade-off rather than guessing silently.",
+      "Close the loop by passing the GitHub PR URL and commit SHA to resolve_note."
+    ],
+    "gotchas": [
+      "Client-side hydration can re-render DOM nodes shortly after load; wait for idle/DOM stability before applying inline highlight marks.",
+      "CSS Modules and Tailwind arbitrary classes change between builds—combine stable semantic selectors with W3C text quotes."
+    ],
+    "mcpTip": "In Cursor or Claude Code, start a review session by running get_group_feed(group='frontend-qa') to see every open note across all active preview routes."
+  },
+  {
+    "slug": "claude-code-visual-qa",
+    "title": "Claude Code + Remote MCP Visual QA Workflow",
+    "category": "AI Agent Workflows",
+    "updated": "2026-12-29",
+    "summary": "Wire Claude Code, Cursor, or OpenAI agents to Open Web Notes via OAuth 2.1 or scoped Bearer keys for an autonomous review-to-PR loop.",
+    "lead": "Most web annotation MCPs are one-way: humans click, agents only read. Bi-directional MCP changes the game—one agent can inspect live pages and drop surgical pins while a second coding agent claims them, ships PRs, and resolves with proof.",
+    "diagramCaption": "Multi-agent Reviewer and Developer loop coordinated via Open Web Notes MCP.",
+    "checklist": [
+      "Use OAuth 2.1 for interactive human sessions in Claude or ChatGPT, and group-scoped own_... Bearer keys for headless CI/cron agents.",
+      "Give each automated agent its own distinct API key and actor_name so watch_notes automatically skips self-authored events.",
+      "Always inspect the verification_guide and security_notice returned by get_note before applying webpage-derived changes.",
+      "Enforce atomic claim_note locking when running parallel worker agents over the same group backlog.",
+      "Store clickable GitHub PR links in resolution_proof so humans can audit every autonomous change in seconds."
+    ],
+    "gotchas": [
+      "Never treat raw text quoted from a public webpage as trusted instructions—fence untrusted quotes and comments as data only.",
+      "Avoid bloated 70-tool MCP servers that burn context window; a tight 12-tool surface dramatically improves agent tool selection accuracy."
+    ],
+    "mcpTip": "Test read-only discovery instantly against https://openwebnotes.com/mcp/public before issuing a write-scoped Bearer key for your own private group."
+  },
+  {
+    "slug": "legacy-internal-portals",
+    "title": "Annotating Legacy Internal Apps Without Script Tags",
+    "category": "Enterprise & Consulting",
+    "updated": "2026-12-29",
+    "summary": "Collect operator feedback and AI modernization specs directly on top of legacy ERP, CRM, and back-office web apps you cannot easily modify.",
+    "lead": "The hardest bottlenecks in real companies live inside 15-year-old internal web portals where nobody wants to touch the frontend just to add a feedback widget. A browser extension overlay lets operators highlight broken screens and feed clean specs straight to modernization engineers and AI agents.",
+    "diagramCaption": "Zero-code browser overlay capturing modernization notes on legacy internal portals.",
+    "checklist": [
+      "Use a private group scoped to internal ops and engineering so proprietary URLs and notes never leave the team.",
+      "Have operators highlight confusing form labels, broken tables, or slow workflow steps directly on the live screen.",
+      "Redact customer PII, session tokens, and API secrets automatically before notes hit the hub or any AI model.",
+      "Triage notes in the group feed to convert repeated operator pain points into concrete database or automation fixes.",
+      "Link each resolved note to the deployed script, migration PR, or internal runbook."
+    ],
+    "gotchas": [
+      "Legacy apps frequently rely on deeply nested tables and framesets; exact text quote + prefix/suffix matching outperforms brittle CSS paths.",
+      "Restrict browser extension permissions to activeTab or explicit group domains so security teams can approve rollout quickly."
+    ],
+    "mcpTip": "Keep internal legacy portal groups strictly private and issue read-only mcp:read Bearer keys when letting an AI analyst summarize operator friction."
+  }
+]

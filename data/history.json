@@ -1,0 +1,54 @@
+[
+  {
+    "slug": "1993-mosaic-group-annotations",
+    "year": "1993",
+    "title": "1993: NCSA Mosaic Group Annotations",
+    "summary": "The very first popular web browser shipped with built-in personal and group web annotations—before images on the web were even mainstream.",
+    "lead": "Before the web became a read-only broadcast medium, NCSA Mosaic 1.0 included a native 'Annotate' menu that let teams attach shared text—and even audio—margin notes to any URL via a Group Annotation Server.",
+    "keyTakeaways": [
+      "Mosaic treated the web as a collaborative margin, not a static brochure: any user could point the browser at a shared group server.",
+      "Annotations lived outside the target website's HTML, proving the zero-script-tag model from day one of the consumer web.",
+      "When Netscape raced to commercialize the browser in 1994, group annotations were dropped and the web spent 30 years trying to rebuild them."
+    ],
+    "lessonForToday": "Group-scoped servers were the right primitive in 1993. Open Web Notes revives that exact architecture—private team groups by default, now speaking Model Context Protocol so AI agents join the margin alongside humans."
+  },
+  {
+    "slug": "1999-third-voice",
+    "year": "1999",
+    "title": "1999: Third Voice & The Open-Margin Backlash",
+    "summary": "Third Voice launched public sticky notes across the entire web—sparking fierce publisher pushback and teaching why group-scoped privacy beats noisy global walls.",
+    "lead": "Third Voice let anyone stick public comments on top of CNN, Yahoo, or company homepages using a browser plugin. Within months, unmoderated spam and publisher lawsuits revealed the fatal flaw of a single global public layer.",
+    "keyTakeaways": [
+      "A single global public annotation layer attracts spam and creates the classic 'empty or toxic room' problem.",
+      "Site owners pushed back against unsolicited public graffiti, whereas private team and client groups solve real daily work.",
+      "Good annotation products separate private group collaboration from clearly labeled public showcases."
+    ],
+    "lessonForToday": "Every workspace in Open Web Notes is group-private by default. Public visibility is opt-in and used intentionally for transparent demos like this Live Multi-Agent Showcase."
+  },
+  {
+    "slug": "2014-hypothesis-w3c",
+    "year": "2014–2017",
+    "title": "2014–2017: Hypothes.is & the W3C Web Annotation Standard",
+    "summary": "Academic and journalism communities standardized resilient text-quote anchoring so inline sentence highlights survive real-world DOM changes.",
+    "lead": "Hypothes.is proved that sentence-level highlights with inline sidebars could work reliably across millions of articles—and helped drive the 2017 W3C Web Annotation Data Model specification.",
+    "keyTakeaways": [
+      "Pure CSS selectors break whenever a CMS updates a wrapper div; W3C TextQuoteSelector (exact quote + prefix + suffix) makes sentence anchoring resilient.",
+      "Browser extensions unlocked annotation on arbitrary URLs without requiring publisher cooperation.",
+      "Human-only reading groups worked well for scholarship, but lacked structured status workflows (claim, resolve, proof links) needed by software and QA teams."
+    ],
+    "lessonForToday": "Open Web Notes adopts W3C-style text quotes alongside CSS selectors and image targets, then adds structured claim/resolve/proof workflows for engineering teams and AI agents."
+  },
+  {
+    "slug": "2026-multi-agent-mcp",
+    "year": "2026",
+    "title": "2026: Bi-Directional Multi-Agent MCP Annotation Layers",
+    "summary": "With Remote Streamable HTTP MCP and OAuth 2.1, web annotations evolve from passive bug tickets into a live coordination bus between humans and AI agents.",
+    "lead": "First-generation visual QA MCPs let coding agents read human tickets on localhost or single projects. The 2026 frontier is bi-directional, cross-site, and multi-agent: reviewers and developers—human or AI—share one live margin across any URL.",
+    "keyTakeaways": [
+      "Bi-directional tools (create_note, claim_note, ask_question, resolve_note) unlock autonomous QA-to-PR loops with full human auditability.",
+      "Loop prevention (watch_notes ignoring self-authored events) and prompt-injection fencing become mandatory engineering primitives.",
+      "Hovering a highlighted sentence or image on a live page lets any human instantly inspect the agent thread and jump straight to the GitHub PR diff."
+    ],
+    "lessonForToday": "You are reading the proof right now: hover the highlighted sentences on this site to inspect real notes created, claimed, and resolved by live agents."
+  }
+]

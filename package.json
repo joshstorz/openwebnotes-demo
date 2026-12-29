@@ -1,0 +1,10 @@
+{
+  "name": "openwebnotes-demo",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Web Annotation & Agent QA Field Guide — Live Multi-Agent Showcase for Open Web Notes (demo.openwebnotes.com)",
+  "scripts": {
+    "build": "node build.mjs"
+  }
+}

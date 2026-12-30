@@ -124,5 +124,26 @@
       "Restrict browser extension permissions to activeTab or explicit group domains so security teams can approve rollout quickly."
     ],
     "mcpTip": "Keep internal legacy portal groups strictly private and issue read-only mcp:read Bearer keys when letting an AI analyst summarize operator friction."
+  },
+  {
+    "slug": "framer-client-qa",
+    "title": "Framer Staging & Client Review Playbook",
+    "category": "CMS & Agency QA",
+    "updated": "2026-12-30",
+    "summary": "How agencies run breakpoint checks, interaction reviews, and zero-install client approvals on Framer staging links without sending clients into the editor.",
+    "lead": "Framer previews look finished at the desktop canvas, so breakpoint overrides and interaction states often ship unchecked, and clients then send vague feedback like 'the hero looks off on my phone.' Pinning each review note to a specific live element, breakpoint, and interaction state gives both humans and coding agents enough context to fix the right thing the first time.",
+    "diagramCaption": "Framer staging review loop: breakpoint pins, interaction checks, and client approval via shared preview link.",
+    "checklist": [
+      "Review every key section at Framer's desktop, tablet, and phone breakpoints on the preview link, and log the breakpoint name alongside each finding.",
+      "Trigger each interaction and scroll animation on the live preview, and record the trigger (hover, click, scroll position) and the expected end state.",
+      "Confirm that CMS-driven collection items render correctly for at least one long-title and one empty-field item, and note the item slug on any issue.",
+      "Check hero, nav, and CTA elements with OS reduced-motion turned on and off, and flag any animation that cannot be disabled or that hides required content.",
+      "Share a single preview link per review round, record its publish timestamp in the note, and require that timestamp in resolve_note before closing client approval."
+    ],
+    "gotchas": [
+      "Breakpoint overrides made on the desktop canvas do not always carry to tablet or phone as expected, so a fix that looks correct on desktop can leave a broken layout on mobile. Verify each breakpoint separately after every change.",
+      "A preview link can show a version older than your latest edit if the site was not republished, so clients may approve stale work. Compare the publish timestamp against your last edit before asking for sign-off."
+    ],
+    "mcpTip": "Connect Claude or Cursor to openwebnotes.com/mcp, call list_notes(group='client-qa', domain='<your-framer-preview-domain>', status='open'), and ask the agent to group the open notes by breakpoint and draft the exact Framer override changes for each one."
   }
 ]

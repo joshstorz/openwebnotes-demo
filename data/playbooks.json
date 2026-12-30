@@ -3,7 +3,7 @@
     "slug": "webflow-client-qa",
     "title": "Webflow Staging & Client QA Playbook",
     "category": "CMS & Agency QA",
-    "updated": "2026-12-29",
+    "updated": "2026-12-30",
     "summary": "How agencies collect sentence-level copy edits and visual QA pins on Webflow staging domains without pasting third-party widgets into client projects.",
     "lead": "Webflow staging links look polished, which tricks clients into sending scattered Loom videos and vague emails like 'fix the spacing in the third section.' Anchoring group-scoped web notes directly to live sentences and images eliminates guesswork for both humans and coding agents.",
     "diagramCaption": "Webflow staging highlight-to-fix loop using a browser extension and Remote MCP.",
@@ -11,7 +11,7 @@
       "Verify every staging URL normalizes cleanly (strip utm_* query params so notes stay attached across preview links).",
       "Pin exact replacement copy directly to headline and CTA sentences using text-quote anchors instead of screenshots.",
       "Separate internal agency dev notes (visibility: internal) from client-facing questions before sharing the group feed.",
-      "Validate responsive breakpoints at 375px, 768px, and 1440px and flag overflowing CMS collection cards on the exact element.",
+      "Validate responsive breakpoints at 375px, 768px, and 1440px and flag overflowing CMS collection cards on the exact element. Each flag should record the breakpoint where the overflow occurs and the CMS item slug so the fix targets one card, not the whole collection.",
       "Require a preview URL or published Webflow staging link in resolve_note before closing client QA rounds."
     ],
     "gotchas": [

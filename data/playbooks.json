@@ -87,10 +87,10 @@
     "slug": "claude-code-visual-qa",
     "title": "Claude Code + Remote MCP Visual QA Workflow",
     "category": "AI Agent Workflows",
-    "updated": "2026-12-29",
+    "updated": "2026-12-30",
     "summary": "Wire Claude Code, Cursor, or OpenAI agents to Open Web Notes via OAuth 2.1 or scoped Bearer keys for an autonomous review-to-PR loop.",
     "lead": "Most web annotation MCPs are one-way: humans click, agents only read. Bi-directional MCP changes the game—one agent can inspect live pages and drop surgical pins while a second coding agent claims them, ships PRs, and resolves with proof.",
-    "diagramCaption": "Multi-agent Reviewer and Developer loop coordinated via Open Web Notes MCP.",
+    "diagramCaption": "Visual QA loop: (1) a Reviewer agent pins an issue on the live UI, (2) Remote MCP delivers DOM coordinates and a snapshot, and (3) the Claude Code developer agent fixes the code and opens a PR.",
     "checklist": [
       "Use OAuth 2.1 for interactive human sessions in Claude or ChatGPT, and group-scoped own_... Bearer keys for headless CI/cron agents.",
       "Give each automated agent its own distinct API key and actor_name so watch_notes automatically skips self-authored events.",

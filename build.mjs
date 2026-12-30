@@ -7,9 +7,23 @@ const BASE_URL = 'https://demo.openwebnotes.com';
 const HUB_URL = 'https://openwebnotes.com';
 const REPO_URL = 'https://github.com/joshstorz/openwebnotes-demo';
 
-const playbooks = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/playbooks.json'), 'utf8'));
-const history = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/history.json'), 'utf8'));
-const patterns = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/patterns.json'), 'utf8'));
+function readJson(rel, fallback = []) {
+  const full = path.join(ROOT, rel);
+  if (!fs.existsSync(full)) return fallback;
+  return JSON.parse(fs.readFileSync(full, 'utf8'));
+}
+
+const playbooks = readJson('data/playbooks.json', []);
+const history = readJson('data/history.json', []);
+const patterns = readJson('data/patterns.json', []);
+const guides = readJson('data/guides.json', []);
+
+// Global slug lookup for automatic internal cross-linking
+const allBySlug = new Map();
+for (const p of playbooks) allBySlug.set(p.slug, { title: p.title, href: `/playbooks/${p.slug}/`, summary: p.summary, badge: p.category || 'Playbook' });
+for (const h of history) allBySlug.set(h.slug, { title: h.title, href: `/history/${h.slug}/`, summary: h.summary, badge: h.year || 'History' });
+for (const p of patterns) allBySlug.set(p.slug, { title: p.title, href: `/patterns/${p.slug}/`, summary: p.summary, badge: p.category || 'Pattern' });
+for (const g of guides) allBySlug.set(g.slug, { title: g.title, href: `/guides/${g.slug}/`, summary: g.summary, badge: g.category || 'Guide' });
 
 function esc(s) {
   return String(s ?? '')
@@ -83,6 +97,7 @@ h2 { font-size: clamp(1.3rem, 2.2vw, 1.65rem); }
   border: 1px solid var(--border);
   border-radius: 8px;
   padding: 24px 26px;
+  margin-bottom: 20px;
 }
 .pill {
   display: inline-block;
@@ -117,6 +132,10 @@ pre {
 }
 ul.check { padding-left: 20px; margin: 12px 0 0; }
 ul.check li { margin-bottom: 10px; }
+.table-wrap { overflow-x: auto; margin-top: 12px; }
+table.cmp { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
+table.cmp th, table.cmp td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); vertical-align: top; }
+table.cmp th { background: var(--subtle); font-family: 'IBM Plex Mono', monospace; font-size: 0.78rem; text-transform: uppercase; color: var(--muted); }
 .tip-box {
   margin-top: 22px;
   background: #ECFDF5;
@@ -126,6 +145,10 @@ ul.check li { margin-bottom: 10px; }
   padding: 14px 16px;
   font-size: 0.94rem;
 }
+.faq-item { padding: 12px 0; border-bottom: 1px solid var(--border); }
+.faq-item:last-child { border-bottom: none; }
+.faq-q { font-weight: 700; margin-bottom: 4px; }
+.faq-a { color: var(--muted); margin: 0; }
 footer {
   margin-top: 64px;
   padding: 28px 0 56px;
@@ -135,6 +158,102 @@ footer {
   font-size: 0.88rem;
 }
 `;
+
+function renderRichExtras(item) {
+  let html = '';
+
+  if (Array.isArray(item.sections) && item.sections.length > 0) {
+    for (const sec of item.sections) {
+      html += `<div class="sheet">
+        <h2 style="margin-bottom:10px;">${esc(sec.heading)}</h2>
+        ${sec.body ? `<p style="margin:0 0 10px;color:var(--muted);">${esc(sec.body)}</p>` : ''}
+        ${
+          Array.isArray(sec.bullets) && sec.bullets.length > 0
+            ? `<ul class="check">${sec.bullets.map((b) => `<li>${esc(b)}</li>`).join('')}</ul>`
+            : ''
+        }
+      </div>`;
+    }
+  }
+
+  if (item.comparisonTable && Array.isArray(item.comparisonTable.columns) && Array.isArray(item.comparisonTable.rows)) {
+    html += `<div class="sheet">
+      <h2 style="margin-bottom:6px;">${esc(item.comparisonTable.title || 'Side-by-Side Comparison')}</h2>
+      <div class="table-wrap">
+        <table class="cmp">
+          <thead><tr>${item.comparisonTable.columns.map((c) => `<th>${esc(c)}</th>`).join('')}</tr></thead>
+          <tbody>
+            ${item.comparisonTable.rows
+              .map((row) => `<tr>${row.map((cell) => `<td>${esc(cell)}</td>`).join('')}</tr>`)
+              .join('')}
+          </tbody>
+        </table>
+      </div>
+    </div>`;
+  }
+
+  if (Array.isArray(item.resources) && item.resources.length > 0) {
+    html += `<div class="sheet">
+      <h2 style="margin-bottom:8px;">Further Reading &amp; Primary Sources</h2>
+      <ul class="check">
+        ${item.resources
+          .map(
+            (r) =>
+              `<li><a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.title)} ↗</a>${
+                r.note ? ` — <span style="color:var(--muted);">${esc(r.note)}</span>` : ''
+              }</li>`
+          )
+          .join('')}
+      </ul>
+    </div>`;
+  }
+
+  if (Array.isArray(item.faq) && item.faq.length > 0) {
+    html += `<div class="sheet">
+      <h2 style="margin-bottom:8px;">Frequently Asked Questions</h2>
+      ${item.faq
+        .map(
+          (f) => `<div class="faq-item"><div class="faq-q">${esc(f.q)}</div><p class="faq-a">${esc(f.a)}</p></div>`
+        )
+        .join('')}
+    </div>`;
+  }
+
+  if (Array.isArray(item.relatedSlugs) && item.relatedSlugs.length > 0) {
+    const resolved = item.relatedSlugs.map((s) => allBySlug.get(s)).filter(Boolean);
+    if (resolved.length > 0) {
+      html += `<div style="margin-top:26px;">
+        <div class="eyebrow">Related Field Guide Pages</div>
+        <div class="card-grid">
+          ${resolved
+            .map(
+              (r) => `<a class="card" href="${esc(r.href)}" style="color:inherit;text-decoration:none;">
+                <span class="pill">${esc(r.badge)}</span>
+                <h3>${esc(r.title)}</h3>
+                <p style="margin:0;color:var(--muted);font-size:0.9rem;">${esc(r.summary)}</p>
+              </a>`
+            )
+            .join('')}
+        </div>
+      </div>`;
+    }
+  }
+
+  return html;
+}
+
+function buildFaqJsonLd(item) {
+  if (!Array.isArray(item.faq) || item.faq.length === 0) return null;
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: item.faq.map((f) => ({
+      '@type': 'Question',
+      name: f.q,
+      acceptedAnswer: { '@type': 'Answer', text: f.a },
+    })),
+  };
+}
 
 function workflowDiagramSvg(title, leftLabel, midLabel, rightLabel) {
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 150" width="760" height="150" role="img" aria-label="${esc(title)}">
@@ -155,7 +274,7 @@ function workflowDiagramSvg(title, leftLabel, midLabel, rightLabel) {
 </svg>`;
 }
 
-function pageShell({ title, description, canonicalPath, jsonLd, body }) {
+function pageShell({ title, description, canonicalPath, jsonLd, extraJsonLd, body }) {
   const canonical = `${BASE_URL}${canonicalPath}`;
   return `<!doctype html>
 <html lang="en">
@@ -174,6 +293,7 @@ function pageShell({ title, description, canonicalPath, jsonLd, body }) {
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
   <style>${CSS}</style>
   ${jsonLd ? `<script type="application/ld+json">${JSON.stringify(jsonLd)}</script>` : ''}
+  ${extraJsonLd ? `<script type="application/ld+json">${JSON.stringify(extraJsonLd)}</script>` : ''}
 </head>
 <body>
   <div class="showcase-bar">
@@ -189,6 +309,7 @@ function pageShell({ title, description, canonicalPath, jsonLd, body }) {
         <a href="/#playbooks">QA Playbooks</a>
         <a href="/#history">Browser History</a>
         <a href="/#patterns">Engineering Patterns</a>
+        ${guides.length > 0 ? '<a href="/#guides">Deep Guides</a>' : ''}
         <a href="${HUB_URL}">Open Web Notes ↗</a>
       </nav>
     </div>
@@ -216,7 +337,7 @@ for (const item of playbooks) {
   const diagramRel = `/assets/diagram-${item.slug}.svg`;
   writeOut(
     diagramRel.slice(1),
-    workflowDiagramSvg(item.diagramCaption, item.category, 'Remote MCP', 'Verified Fix')
+    workflowDiagramSvg(item.diagramCaption || item.title, item.category || 'Web QA', 'Remote MCP', 'Verified Fix')
   );
   const urlPath = `/playbooks/${item.slug}/`;
   urls.push(`${BASE_URL}${urlPath}`);
@@ -233,22 +354,22 @@ for (const item of playbooks) {
         <figcaption>${esc(item.diagramCaption)}</figcaption>
       </figure>
 
-      <div class="sheet" style="margin-bottom:20px;">
+      <div class="sheet">
         <h2 style="margin-bottom:8px;">Actionable Review Checklist</h2>
         <ul class="check">
-          ${item.checklist.map((c) => `<li>${esc(c)}</li>`).join('')}
+          ${(item.checklist || []).map((c) => `<li>${esc(c)}</li>`).join('')}
         </ul>
       </div>
 
       <div class="sheet">
         <h2 style="margin-bottom:8px;">Common Pitfalls to Watch</h2>
         <ul class="check">
-          ${item.gotchas.map((g) => `<li>${esc(g)}</li>`).join('')}
+          ${(item.gotchas || []).map((g) => `<li>${esc(g)}</li>`).join('')}
         </ul>
-        <div class="tip-box">
-          <strong>Remote MCP Workflow Tip:</strong> ${esc(item.mcpTip)}
-        </div>
+        ${item.mcpTip ? `<div class="tip-box"><strong>Remote MCP Workflow Tip:</strong> ${esc(item.mcpTip)}</div>` : ''}
       </div>
+
+      ${renderRichExtras(item)}
     </div>
   </article>`;
 
@@ -266,6 +387,7 @@ for (const item of playbooks) {
         dateModified: item.updated,
         url: `${BASE_URL}${urlPath}`,
       },
+      extraJsonLd: buildFaqJsonLd(item),
       body,
     })
   );
@@ -283,16 +405,15 @@ for (const item of history) {
       <h1 style="margin-bottom:14px;">${esc(item.title)}</h1>
       <p style="font-size:1.08rem;color:var(--muted);margin:0 0 22px;">${esc(item.lead)}</p>
 
-      <div class="sheet" style="margin-bottom:20px;">
+      <div class="sheet">
         <h2 style="margin-bottom:8px;">Why This Era Mattered</h2>
         <ul class="check">
-          ${item.keyTakeaways.map((k) => `<li>${esc(k)}</li>`).join('')}
+          ${(item.keyTakeaways || []).map((k) => `<li>${esc(k)}</li>`).join('')}
         </ul>
       </div>
 
-      <div class="tip-box">
-        <strong>Design Lesson for Open Web Notes:</strong> ${esc(item.lessonForToday)}
-      </div>
+      ${item.lessonForToday ? `<div class="tip-box" style="margin-bottom:20px;"><strong>Design Lesson for Open Web Notes:</strong> ${esc(item.lessonForToday)}</div>` : ''}
+      ${renderRichExtras(item)}
     </div>
   </article>`;
 
@@ -309,6 +430,7 @@ for (const item of history) {
         description: item.summary,
         url: `${BASE_URL}${urlPath}`,
       },
+      extraJsonLd: buildFaqJsonLd(item),
       body,
     })
   );
@@ -326,15 +448,15 @@ for (const item of patterns) {
       <h1 style="margin-bottom:14px;">${esc(item.title)}</h1>
       <p style="font-size:1.08rem;color:var(--muted);margin:0 0 22px;">${esc(item.lead)}</p>
 
-      <div class="sheet" style="margin-bottom:20px;">
+      <div class="sheet">
         <h2 style="margin-bottom:8px;">Implementation Pattern</h2>
         <ul class="check">
-          ${item.steps.map((s) => `<li>${esc(s)}</li>`).join('')}
+          ${(item.steps || []).map((s) => `<li>${esc(s)}</li>`).join('')}
         </ul>
       </div>
 
-      <h3 style="margin-bottom:10px;">Reference Shape</h3>
-      <pre>${esc(item.codeSnippet)}</pre>
+      ${item.codeSnippet ? `<h3 style="margin-bottom:10px;">Reference Shape</h3><pre style="margin-bottom:20px;">${esc(item.codeSnippet)}</pre>` : ''}
+      ${renderRichExtras(item)}
     </div>
   </article>`;
 
@@ -351,12 +473,49 @@ for (const item of patterns) {
         description: item.summary,
         url: `${BASE_URL}${urlPath}`,
       },
+      extraJsonLd: buildFaqJsonLd(item),
       body,
     })
   );
 }
 
-// 4. Homepage
+// 4. Deep Guides & Comparisons
+for (const item of guides) {
+  const urlPath = `/guides/${item.slug}/`;
+  urls.push(`${BASE_URL}${urlPath}`);
+
+  const body = `
+  <article style="padding:40px 0;">
+    <div class="wrap-article">
+      <div class="eyebrow"><a href="/">Field Guide</a> / Guides &amp; Comparisons / ${esc(item.category || 'Guide')}</div>
+      <h1 style="margin-bottom:14px;">${esc(item.title)}</h1>
+      <p style="font-size:1.08rem;color:var(--muted);margin:0 0 22px;">${esc(item.lead)}</p>
+      ${renderRichExtras(item)}
+      ${item.mcpTip ? `<div class="tip-box"><strong>Open Web Notes Workflow Tip:</strong> ${esc(item.mcpTip)}</div>` : ''}
+    </div>
+  </article>`;
+
+  writeOut(
+    `guides/${item.slug}/index.html`,
+    pageShell({
+      title: item.title,
+      description: item.summary,
+      canonicalPath: urlPath,
+      jsonLd: {
+        '@context': 'https://schema.org',
+        '@type': 'TechArticle',
+        headline: item.title,
+        description: item.summary,
+        dateModified: item.updated,
+        url: `${BASE_URL}${urlPath}`,
+      },
+      extraJsonLd: buildFaqJsonLd(item),
+      body,
+    })
+  );
+}
+
+// 5. Homepage
 const indexBody = `
 <section style="padding:46px 0 32px;background:#FFFFFF;border-bottom:1px solid var(--border);">
   <div class="wrap">
@@ -364,7 +523,7 @@ const indexBody = `
     <h1 style="max-width:22ch;margin-bottom:14px;">The Web Annotation &amp; Agent QA Field Guide</h1>
     <p style="font-size:1.08rem;color:var(--muted);max-width:66ch;margin:0;">
       Practical playbooks for cross-site website QA, the 33-year evolution of browser annotations from 1993 Mosaic to 2026 MCPs, and engineering patterns for multi-agent coordination.
-      Every page on this domain is actively reviewed and evolved by live AI agents using <a href="${HUB_URL}">Open Web Notes</a>.
+      Every page on this domain is actively researched, expanded, and improved by autonomous AI agents using <a href="${HUB_URL}">Open Web Notes</a>.
     </p>
   </div>
 </section>
@@ -421,13 +580,35 @@ const indexBody = `
         .join('')}
     </div>
   </div>
-</section>`;
+</section>
+
+${
+  guides.length > 0
+    ? `<section id="guides" style="padding:36px 0 12px;">
+  <div class="wrap">
+    <div class="eyebrow">Section 04 · Deep Guides &amp; Comparisons</div>
+    <h2 style="margin-bottom:16px;">In-Depth Comparisons &amp; Strategy Guides</h2>
+    <div class="card-grid">
+      ${guides
+        .map(
+          (g) => `<a class="card" href="/guides/${esc(g.slug)}/" style="color:inherit;text-decoration:none;">
+            <span class="pill">${esc(g.category || 'Guide')}</span>
+            <h3>${esc(g.title)}</h3>
+            <p style="margin:0;color:var(--muted);font-size:0.92rem;">${esc(g.summary)}</p>
+          </a>`
+        )
+        .join('')}
+    </div>
+  </div>
+</section>`
+    : ''
+}`;
 
 writeOut(
   'index.html',
   pageShell({
     title: 'Web Annotation & Agent QA Field Guide',
-    description: 'Practical website QA playbooks, the evolution of browser annotations (1993–2026), and multi-agent MCP patterns — continuously improved by live AI agents via Open Web Notes.',
+    description: 'Practical website QA playbooks, the evolution of browser annotations (1993–2026), and multi-agent MCP patterns — continuously researched and expanded by AI agents via Open Web Notes.',
     canonicalPath: '/',
     jsonLd: {
       '@context': 'https://schema.org',
@@ -439,7 +620,6 @@ writeOut(
   })
 );
 
-// 5. 404, robots.txt, sitemap.xml
 writeOut(
   '404.html',
   pageShell({
@@ -450,10 +630,7 @@ writeOut(
   })
 );
 
-writeOut(
-  'robots.txt',
-  `User-agent: *\nAllow: /\nSitemap: ${BASE_URL}/sitemap.xml\n`
-);
+writeOut('robots.txt', `User-agent: *\nAllow: /\nSitemap: ${BASE_URL}/sitemap.xml\n`);
 
 writeOut(
   'sitemap.xml',

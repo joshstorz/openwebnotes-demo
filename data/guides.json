@@ -1,1 +1,146 @@
-[]
+[
+  {
+    "slug": "browser-extension-vs-script-tag-feedback",
+    "title": "Browser Extension vs. Script-Tag Website Feedback Widgets",
+    "category": "Architecture & Buyer Guide",
+    "updated": "2026-12-30",
+    "summary": "Compare zero-script browser extension overlays against injected script-tag feedback widgets across CSP security, Core Web Vitals, legacy apps, and Remote MCP.",
+    "lead": "Injected <script> feedback widgets work smoothly on owned preview deployments where casual external guests need zero-install commenting. Once QA spans client Webflow or Shopify staging links, strict enterprise CSP headers, or unmodifiable legacy portals, a Manifest V3 browser extension becomes the only architecture that works everywhere without touching site code. Open Web Notes combines both models over Remote MCP—private extension capture for teams and AI agents, paired with an optional read-only showcase embed for public audiences.",
+    "sections": [
+      {
+        "heading": "How Injected <script> Feedback Widgets Work (and Where They Break)",
+        "body": "Script-tag feedback widgets operate by inserting a third-party loader snippet into the host application's HTML <head> or CMS global code settings. Because the widget runs inside the page's own JavaScript origin and rendering lifecycle, every deployment and security header on the host site directly affects whether it loads—and what collateral damage it causes.",
+        "bullets": [
+          "HTML template and CMS coupling: Someone must paste, gate, and eventually remove the snippet across Next.js layouts, Webflow site settings, Shopify theme.liquid files, or WordPress headers. When an agency hands off a build, forgotten QA snippets routinely leak into production.",
+          "Content-Security-Policy friction: Hardened sites enforcing strict CSP headers block inline loaders and external third-party bundles unless security teams explicitly widen script-src, connect-src, and style-src allowlists—or maintain per-request nonces just for a temporary review tool.",
+          "Hydration, z-index, and Core Web Vitals drag: Heavy floating toolbars append DOM nodes during React or Next.js hydration, collide with sticky navs or modal stacking contexts, and inflate JavaScript parse time, harming Interaction to Next Paint (INP) and Cumulative Layout Shift (CLS) if left active on live traffic.",
+          "Public DOM exposure of project metadata: Most embeddable widgets require a public project key, workspace ID, or review token in data-* attributes inside rendered HTML. Anyone inspecting view-source on a staging URL can enumerate workspace identifiers or post spam unless extra auth gates are layered on top."
+        ]
+      },
+      {
+        "heading": "Why Manifest V3 Browser Extensions Win Cross-Site & Zero-Code QA",
+        "body": "A Manifest V3 browser extension moves the annotation UI out of the host codebase and into an isolated browser execution world. Teams and reviewers can pin exact sentences, UI regressions, and media flaws on any URL they can load in Chrome or Chromium browsers without opening a single pull request to install a widget.",
+        "bullets": [
+          "Least-privilege activeTab + scripting injection: Instead of requesting invasive <all_urls> host permissions that read every tab in the background, a well-architected Manifest V3 extension requests activeTab and scripting, injecting its overlay only into the specific tab after an explicit user click.",
+          "Zero-code coverage across agency and legacy stacks: Agencies review Webflow, Framer, WordPress, and Shopify previews without polluting client templates, while enterprise teams annotate 15-year-old internal ERP, CRM, and back-office portals whose frontend source cannot be touched.",
+          "Private credential boundary outside the page DOM: OAuth 2.1 tokens and group-scoped Bearer keys live in extension storage rather than page-accessible JavaScript globals or HTML attributes, so host-page scripts and third-party analytics tags cannot read auth credentials or private group notes.",
+          "Externalized W3C anchoring across deploys: Highlights are stored externally using W3C TextQuoteSelector (exact quote plus surrounding prefix and suffix context) paired with a semantic CSS container selector, so no annotation markup ever enters server HTML and pins re-anchor cleanly across responsive viewports and builds."
+        ]
+      },
+      {
+        "heading": "The Hybrid MCP Pattern: Extension Capture + Read-Only Showcase Embed",
+        "body": "You do not have to choose between zero-code private capture and zero-install public visibility. Separating authenticated write capture from a lightweight, read-only display script gives both internal builders and external readers the best path without compromising security.",
+        "bullets": [
+          "Authenticated write path via extension and Remote MCP: Reviewers pin issues through the browser extension while autonomous Reviewer and Developer agents interact with openwebnotes.com/mcp using OAuth 2.1 or scoped own_... Bearer keys, acquiring atomic claim_note locks before opening pull requests.",
+          "Zero-install read-only overlay via deferred embed.js: On owned documentation, changelogs, or public demos, a single deferred <script src=\"https://openwebnotes.com/embed.js\" defer> tag fetches public highlights from the read-only /mcp/public endpoint over Streamable HTTP JSON-RPC 2.0.",
+          "No exposed write credentials in page markup: Because the showcase embed only queries public, read-only annotations, the host HTML never holds write tokens, private team comments, or internal QA threads.",
+          "Clickable PR proof on every live highlight: External stakeholders, clients, and prospects can hover yellow highlights directly in any browser without installing an extension, inspect the exact agent or reviewer thread, and click straight through to the merged GitHub PR and commit SHA."
+        ]
+      },
+      {
+        "heading": "Decision Framework: Picking the Right Mode by Environment",
+        "body": "Match the annotation delivery mode to who controls the HTML, who needs to leave feedback, and how strict the target domain's security posture is.",
+        "bullets": [
+          "Client agency staging (Webflow, Framer, WordPress, Shopify): Choose the Browser Extension Overlay. You avoid pasting third-party scripts into client projects, eliminate cleanup risk before launch, and keep internal agency notes separated from client threads.",
+          "Legacy internal portals and third-party SaaS: Choose the Browser Extension Overlay exclusively. You cannot edit vendor HTML or brittle 15-year-old internal JSP/ASP templates, and enterprise security reviews strongly favor user-invoked activeTab extensions over modifying production apps.",
+          "Ephemeral PR preview URLs with external reviewers: Use the Browser Extension for core engineers and designers, and optionally gate a preview-only script widget behind a non-production environment flag if one-time external stakeholders refuse extension installs—never ship that loader to production.",
+          "Public living docs and multi-agent showcases: Choose the Hybrid MCP Pattern. Capture and resolve work privately through the browser extension and Remote MCP coding agents, while dropping deferred read-only embed.js on public pages so visitors see live yellow highlights and GitHub PR proofs with zero install."
+        ]
+      }
+    ],
+    "comparisonTable": {
+      "title": "Browser Extension Overlay vs. Injected <script> Widget vs. Hybrid MCP",
+      "columns": [
+        "Evaluation Dimension",
+        "Browser Extension Overlay",
+        "Injected <script> Widget",
+        "Hybrid (Extension + Read-Only Embed)"
+      ],
+      "rows": [
+        [
+          "Template / CMS code changes required",
+          "None — zero HTML, CMS, or build-pipeline edits required on any site.",
+          "Required on every site, staging environment, or CMS template you want to review.",
+          "None for private QA sites; one optional deferred <script> line only on owned public showcase pages."
+        ],
+        [
+          "Unowned third-party & legacy portal support",
+          "Full support across legacy ERPs, CRMs, SaaS tools, and client staging domains you do not control.",
+          "Not possible unless you control the HTML source or inject via a corporate proxy.",
+          "Full support for private capture via extension; read-only showcase embed used on owned domains."
+        ],
+        [
+          "Content-Security-Policy (script-src) impact",
+          "No host CSP changes required; Manifest V3 content scripts execute in an isolated world.",
+          "Requires widening host script-src, connect-src, and often style-src allowlists or managing nonces.",
+          "Zero CSP changes on private targets; minimal allowlist for a single deferred read-only script on public showcase pages."
+        ],
+        [
+          "Auth & group privacy boundary",
+          "Credentials and private group tokens stay isolated in extension storage outside page DOM and scripts.",
+          "Public project IDs live in page HTML; private auth depends on third-party cookies or popup logins.",
+          "Write tokens stay strictly inside extension and Remote MCP agents; public embed only queries read-only /mcp/public."
+        ],
+        [
+          "Production bundle & Core Web Vitals overhead",
+          "0 KB added to the website; zero CLS, LCP, or INP impact for real visitors.",
+          "Adds network requests, JS parse/execution cost, and potential CLS/INP regressions if left on production.",
+          "0 KB on client/production apps; deferred read-only embed loads after initial paint on showcase docs."
+        ],
+        [
+          "External guest onboarding friction",
+          "Requires installing a Chromium extension once (~15 seconds) before pinning notes.",
+          "Zero install for one-off guests visiting a preview link.",
+          "Zero install for external readers viewing highlights and PR proofs; extension only for active note authors."
+        ],
+        [
+          "Bi-directional AI coding agent MCP loop (claim_note / resolve_note with PR proof)",
+          "Native — notes flow straight into Remote MCP where agents claim_note, open PRs, and resolve_note with commit proof.",
+          "Rarely supported; most script widgets stop at one-way screenshots or webhook tickets.",
+          "Native end-to-end — agents execute claim_note and resolve_note over MCP while the embed renders live GitHub PR proof tooltips."
+        ]
+      ]
+    },
+    "resources": [
+      {
+        "title": "Chrome Extensions: The activeTab Permission",
+        "url": "https://developer.chrome.com/docs/extensions/develop/concepts/activeTab",
+        "note": "Verifies how Manifest V3 grants temporary, user-gesture-scoped host access to the current tab without requesting broad <all_urls> background permissions or modifying target page scripts."
+      },
+      {
+        "title": "MDN Web Docs: Content-Security-Policy: script-src",
+        "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Content-Security-Policy/script-src",
+        "note": "Explains how strict script-src directives block third-party injected <script> feedback widgets unless security teams relax allowlists or coordinate per-request nonces."
+      },
+      {
+        "title": "W3C Web Annotation Data Model",
+        "url": "https://www.w3.org/TR/annotation-model/",
+        "note": "Primary specification defining TextQuoteSelector (exact, prefix, suffix) and CssSelector for resilient externalized sentence anchoring without mutating host HTML."
+      }
+    ],
+    "faq": [
+      {
+        "q": "Can a browser extension annotate pages protected by strict Content-Security-Policy (CSP) headers?",
+        "a": "Yes. Manifest V3 browser extension content scripts execute in an isolated JavaScript world governed by the extension's own security context rather than the webpage's script-src CSP allowlist. That lets QA engineers and operators highlight text, inspect selectors, and submit notes on hardened production or enterprise apps without asking security teams to weaken HTTP headers."
+      },
+      {
+        "q": "When does an embedded <script> feedback snippet still make sense alongside a browser extension?",
+        "a": "An embedded script makes sense in two narrow cases: ephemeral staging previews where one-time external reviewers refuse to install a browser extension, and public showcase or documentation sites where you want zero-install readers to hover resolved highlights and click GitHub PR proofs via a deferred read-only script like embed.js without exposing any write credentials."
+      },
+      {
+        "q": "How do inline sentence highlights survive deploys without storing marker tags in our server HTML?",
+        "a": "Instead of mutating your templates or storing brittle pixel coordinates, Open Web Notes persists each highlight externally using the W3C TextQuoteSelector pattern—the exact quoted sentence, 24 to 40 characters of surrounding prefix and suffix text, and a semantic CSS container selector. On page load, the extension or read-only embed re-matches the text range in the live DOM and gracefully falls back to the container if a PR updates the copy."
+      },
+      {
+        "q": "Does a cross-site QA browser extension require <all_urls> permission to read every site I visit?",
+        "a": "No. Under Chrome Manifest V3, a cross-site annotation extension can rely on activeTab combined with the scripting API. The browser only grants temporary access to the single active tab at the exact moment you click the extension icon or press its shortcut, avoiding continuous background host access across unrelated tabs."
+      }
+    ],
+    "relatedSlugs": [
+      "webflow-client-qa",
+      "legacy-internal-portals",
+      "w3c-text-quote-anchoring"
+    ],
+    "mcpTip": "Capture private cross-site QA notes with the Open Web Notes browser extension and connect Claude Code or Cursor to openwebnotes.com/mcp for full claim_note and resolve_note PR loops—then optionally drop <script src=\"https://openwebnotes.com/embed.js\" data-group=\"showcase\" defer></script> on owned documentation or public showcases so visitors can hover yellow highlights and inspect GitHub PR proofs with zero install."
+  }
+]
